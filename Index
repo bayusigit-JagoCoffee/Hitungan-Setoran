@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hitungan Setoran</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+  <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- Top Header & Navigation Tabs -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-6 print-shadow-none">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold text-lg shadow-sm">Rp</span>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Hitungan Setoran</h1>
+              <span id="syncBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                Mode Lokal (Browser)
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500">Input pecahan uang tunai, catatan admin, simpan otomatis &amp; riwayat setoran</p>
+          </div>
+        </div>
+
+        <!-- View Switcher & PIC Uploader -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-1.5">
+            <label for="picSelect" class="text-xs font-bold text-slate-700">PIC Upload:</label>
+            <select id="picSelect" class="bg-transparent text-xs font-semibold text-slate-900 focus:outline-none">
+              <option value="Dayyana">Dayyana</option>
+              <option value="Nanda">Nanda</option>
+              <option value="Regi">Regi</option>
+              <option value="Ana">Ana</option>
+              <option value="Aziza">Aziza</option>
+              <option value="Tiara">Tiara</option>
+              <option value="Bayu">Bayu</option>
+            </select>
+          </div>
+
+          <div class="inline-flex rounded-lg bg-slate-200/80 p-1 border border-slate-300">
+            <button id="tabInput" type="button" class="px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition">
+              Input Setoran
+            </button>
+            <button id="tabHistory" type="button" class="px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+              <span>Riwayat</span>
+              <span id="historyCountBadge" class="px-1.5 py-0.2 text-[11px] rounded-full bg-slate-300 text-slate-800 font-bold">0</span>
+            </button>
+          </div>
+
+          <button id="btnSettings" type="button" title="Pengaturan Koneksi Google Sheets" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium border border-slate-300 transition">
+            <span>Koneksi Sheet</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Toolbar (Only visible on Input Tab) -->
+      <div id="inputToolbar" class="mt-4 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnSaveSetoran" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow-sm">
+            <span>Simpan ke Riwayat</span>
+          </button>
+          <button id="btnAddCol" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium transition shadow-sm">
+            <span>+ Kolom</span>
+          </button>
+          <button id="btnSample" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition border border-slate-300">
+            <span>Isi Contoh</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnCopy" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition shadow-sm">
+            <span>Salin Ringkasan</span>
+          </button>
+          <button id="btnPrint" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-600 hover:bg-slate-700 text-white text-sm font-medium transition shadow-sm">
+            <span>Cetak / PDF</span>
+          </button>
+          <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium transition border border-rose-200">
+            <span>Reset Form</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg transition-opacity duration-200"></div>
+
+    <!-- ==================== VIEW 1: INPUT SETORAN ==================== -->
+    <div id="viewInput">
+      <!-- Columns Grid -->
+      <div id="columnsContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mb-8"></div>
+
+      <!-- Cross-Column Summary & Reconciliation Panel -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
+        <div class="bg-amber-300 border-b border-slate-400 px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h2 class="font-bold text-slate-900 text-base sm:text-lg">Rekonsiliasi &amp; Rekap Gabungan Lintas Kolom</h2>
+          <span id="summarySubtitle" class="text-xs font-medium text-slate-800 bg-amber-200/80 px-2.5 py-1 rounded border border-amber-400">0 Kolom Aktif</span>
+        </div>
+
+        <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 overflow-x-auto">
+            <table class="w-full text-sm border-collapse border border-slate-400">
+              <thead>
+                <tr class="bg-amber-200 text-slate-900 font-bold">
+                  <th class="border border-slate-400 px-3 py-2 text-right">Pecahan</th>
+                  <th class="border border-slate-400 px-3 py-2 text-center">Total Lembar / Keping</th>
+                  <th class="border border-slate-400 px-3 py-2 text-right">Subtotal Gabungan</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+              <tfoot>
+                <tr class="bg-[#92d050] font-bold text-slate-950">
+                  <td class="border border-slate-400 px-3 py-2 text-center" colspan="2">Total Gabungan Setoran</td>
+                  <td id="grandTotalCell" class="border border-slate-400 px-3 py-2 text-right font-mono text-base">0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <div class="border border-slate-400 rounded-lg overflow-hidden">
+              <div class="bg-slate-400 text-slate-950 font-bold px-4 py-2 text-sm border-b border-slate-500">
+                Ringkasan Perbandingan Portal / Catatan Admin
+              </div>
+              <div class="divide-y divide-slate-300 text-sm">
+                <div class="flex justify-between items-center px-4 py-3 bg-white">
+                  <span class="font-medium text-slate-700">Total Fisik Setoran</span>
+                  <span id="recTotalFisik" class="font-bold font-mono text-slate-900 text-base">Rp 0</span>
+                </div>
+                <div class="flex justify-between items-center px-4 py-3 bg-white">
+                  <span class="font-medium text-slate-700">Total Catatan Admin (Target)</span>
+                  <span id="recTotalAdmin" class="font-bold font-mono text-slate-900 text-base">Rp 0</span>
+                </div>
+                <div class="flex justify-between items-center px-4 py-3 bg-[#92d050]">
+                  <span class="font-bold text-slate-950">Selisih Gabungan</span>
+                  <span id="recSelisih" class="font-bold font-mono text-slate-950 text-base">Rp 0</span>
+                </div>
+                <div class="flex justify-between items-center px-4 py-3 bg-amber-100">
+                  <span class="font-bold text-slate-800">Status Rekonsiliasi</span>
+                  <span id="recStatus" class="px-2.5 py-0.5 rounded font-bold text-xs uppercase tracking-wider bg-slate-200 text-slate-800">PAS</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 leading-relaxed">
+              <strong>Info Penyimpanan:</strong> Klik <strong>Simpan ke Riwayat</strong> untuk mengarsipkan seluruh kolom aktif ke daftar riwayat (dan otomatis sinkron ke Google Sheets jika URL Web App sudah dihubungkan).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 2: RIWAYAT SETORAN ==================== -->
+    <div id="viewHistory" class="hidden space-y-6">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Total Transaksi Tersimpan</div>
+          <div id="kpiCount" class="text-2xl font-bold text-slate-900 mt-1 font-mono">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Akumulasi Fisik Setoran</div>
+          <div id="kpiFisik" class="text-2xl font-bold text-emerald-700 mt-1 font-mono">Rp 0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Akumulasi Catatan Admin</div>
+          <div id="kpiAdmin" class="text-2xl font-bold text-slate-800 mt-1 font-mono">Rp 0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Akumulasi Selisih</div>
+          <div id="kpiSelisih" class="text-2xl font-bold text-slate-900 mt-1 font-mono">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- Filter & Actions Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input id="filterSearch" type="text" placeholder="Cari nama admin, shift, atau PIC..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm w-60 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="filterDate" type="date" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="filterStatus" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua Status</option>
+            <option value="PAS">PAS (0)</option>
+            <option value="PLUS">PLUS (+)</option>
+            <option value="MINUS">MINUS (-)</option>
+          </select>
+          <button id="btnClearFilter" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300">
+            Reset Filter
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnRefreshCloud" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+            Sinkronkan dari Sheet
+          </button>
+          <button id="btnExportCsv" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- History Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-white text-xs uppercase">
+                <th class="px-3.5 py-3 text-left">Waktu Simpan</th>
+                <th class="px-3.5 py-3 text-left">Tanggal Setoran</th>
+                <th class="px-3.5 py-3 text-left">Shift</th>
+                <th class="px-3.5 py-3 text-left">Nama Admin</th>
+                <th class="px-3.5 py-3 text-left">PIC Upload</th>
+                <th class="px-3.5 py-3 text-right">Total Fisik</th>
+                <th class="px-3.5 py-3 text-right">Catatan Admin</th>
+                <th class="px-3.5 py-3 text-right">Selisih</th>
+                <th class="px-3.5 py-3 text-center">Status</th>
+                <th class="px-3.5 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: PENGATURAN GOOGLE SHEETS ==================== -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden">
+        <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+          <h3 class="font-bold text-base">Koneksi Google Apps Script (Database Sheet)</h3>
+          <button id="btnCloseSettings" type="button" class="text-slate-300 hover:text-white text-lg font-bold">&times;</button>
+        </div>
+        <div class="p-5 space-y-4 text-sm">
+          <p class="text-slate-600 leading-relaxed">
+            Hubungkan dashboard ini ke Google Sheets Anda menggunakan URL Web App dari <strong>Google Apps Script (`Code.gs`)</strong> agar data riwayat tersimpan permanen di cloud dan bisa diakses bersama tim.
+          </p>
+          <div>
+            <label for="gasUrlInput" class="block font-bold text-slate-800 mb-1">URL Web App Google Apps Script</label>
+            <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <p class="text-[11px] text-slate-500 mt-1">Kosongkan jika hanya ingin menyimpan riwayat di browser perangkat ini.</p>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+            <button id="btnTestGas" type="button" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-300">
+              Tes Koneksi
+            </button>
+            <button id="btnSaveGasUrl" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+              Simpan Pengaturan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: DETAIL PECAHAN RIWAYAT ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full border border-slate-300 shadow-xl overflow-hidden">
+        <div class="bg-[#b7c0ce] border-b border-slate-400 px-5 py-3 flex items-center justify-between">
+          <div>
+            <h3 id="detailModalTitle" class="font-bold text-slate-950 text-base">Rincian Setoran</h3>
+            <p id="detailModalSub" class="text-xs text-slate-800"></p>
+          </div>
+          <button id="btnCloseDetail" type="button" class="text-slate-800 hover:text-black text-xl font-bold">&times;</button>
+        </div>
+        <div class="p-4 max-h-[75vh] overflow-y-auto">
+          <table class="w-full text-xs border-collapse border border-slate-400">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="border border-slate-400 px-2.5 py-1.5 text-right">Pecahan</th>
+                <th class="border border-slate-400 px-2.5 py-1.5 text-center">Lembar/Keping</th>
+                <th class="border border-slate-400 px-2.5 py-1.5 text-right">Jumlah</th>
+              </tr>
+            </thead>
+            <tbody id="detailModalBody"></tbody>
+            <tfoot id="detailModalFoot"></tfoot>
+          </table>
+          <div class="mt-4 flex justify-end gap-2">
+            <button id="btnLoadToForm" type="button" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+              Muat ke Form Input
+            </button>
+            <button id="btnCloseDetail2" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">
+              Tutup
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Jika sudah deploy Google Apps Script Web App, tempel URL-nya di sini agar otomatis terhubung untuk semua pengguna:
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx4aJ4jJcwY1EkFvc5ZDBhmp8ny9MBwfwpis2Mewr_b8kTBc-3IrjNArdMpyHXBRHJ0Kg/exec';
+
+    const DRAFT_STORAGE_KEY = 'hitungan_setoran_draft_v2';
+    const HISTORY_STORAGE_KEY = 'hitungan_setoran_history_v2';
+    const SETTINGS_STORAGE_KEY = 'hitungan_setoran_settings_v2';
+
+    const DENOMINATIONS = [
+      { id: '100000', label: '100.000', value: 100000 },
+      { id: '75000',  label: '75.000',  value: 75000 },
+      { id: '50000',  label: '50.000',  value: 50000 },
+      { id: '20000',  label: '20.000',  value: 20000 },
+      { id: '10000',  label: '10.000',  value: 10000 },
+      { id: '5000',   label: '5.000',   value: 5000 },
+      { id: '2000',   label: '2.000',   value: 2000 },
+      { id: '1000_a', label: '1.000',   value: 1000 },
+      { id: '1000_b', label: '1.000',   value: 1000 },
+      { id: '500',    label: '500',     value: 500 },
+      { id: '200',    label: '200',     value: 200 },
+      { id: '100',    label: '100',     value: 100 }
+    ];
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    function getNowTimestamp() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+
+    function createEmptyColumn(index = 1) {
+      const counts = {};
+      DENOMINATIONS.forEach(d => { counts[d.id] = ''; });
+      return {
+        id: 'col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        admin: '',
+        tanggal: getTodayISO(),
+        shift: 'Shift ' + index,
+        counts,
+        catatanAdmin: 0
+      };
+    }
+
+    let settings = loadSettings();
+    let draftState = loadDraftState();
+    let historyRecords = loadHistoryState();
+    let selectedDetailRecord = null;
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            gasUrl: parsed.gasUrl || DEFAULT_GAS_URL,
+            picUploader: parsed.picUploader || 'Bayu'
+          };
+        }
+      } catch (e) {}
+      return { gasUrl: DEFAULT_GAS_URL, picUploader: 'Bayu' };
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+      updateSyncBadge();
+    }
+
+    function loadDraftState() {
+      try {
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.columns) && parsed.columns.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return { columns: [createEmptyColumn(1), createEmptyColumn(2)] };
+    }
+
+    function saveDraftState() {
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftState));
+    }
+
+    function loadHistoryState() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveHistoryState() {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyRecords));
+      document.getElementById('historyCountBadge').textContent = historyRecords.length;
+    }
+
+    function formatNumber(num) {
+      if (num === null || num === undefined || isNaN(num)) return '0';
+      const sign = num < 0 ? '-' : '';
+      const absVal = Math.abs(Math.round(num));
+      return sign + absVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function parseFormattedInt(str) {
+      if (typeof str === 'number') return Math.round(str);
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^0-9]/g, '');
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `fixed bottom-5 right-5 z-50 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg transition-opacity duration-200 ${isError ? 'bg-rose-700' : 'bg-slate-900'}`;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById('syncBadge');
+      if (settings.gasUrl && settings.gasUrl.trim() !== '') {
+        badge.textContent = 'Terhubung Google Sheets';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+      } else {
+        badge.textContent = 'Mode Lokal (Browser)';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+      }
+    }
+
+    function computeColumnMetrics(col) {
+      let total = 0;
+      const subtotals = {};
+      DENOMINATIONS.forEach(d => {
+        const qty = parseInt(col.counts[d.id], 10) || 0;
+        const sub = qty * d.value;
+        subtotals[d.id] = sub;
+        total += sub;
+      });
+      const target = Number(col.catatanAdmin) || 0;
+      const selisih = total - target;
+      return { total, subtotals, target, selisih };
+    }
+
+    function renderInputView() {
+      const container = document.getElementById('columnsContainer');
+      container.innerHTML = '';
+
+      draftState.columns.forEach((col, idx) => {
+        const metrics = computeColumnMetrics(col);
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl shadow-sm border border-slate-400 overflow-hidden flex flex-col print-shadow-none';
+
+        const removeBtnHtml = draftState.columns.length > 1
+          ? `<button type="button" data-action="remove-col" data-idx="${idx}" title="Hapus kolom" class="no-print text-xs px-2 py-0.5 rounded bg-slate-600/80 hover:bg-rose-600 text-white transition">Hapus</button>`
+          : '';
+
+        let rowsHtml = '';
+        DENOMINATIONS.forEach(d => {
+          const qtyVal = col.counts[d.id] === '' || col.counts[d.id] === 0 ? '' : col.counts[d.id];
+          const sub = metrics.subtotals[d.id];
+          rowsHtml += `
+            <tr class="hover:bg-slate-50">
+              <td class="border border-slate-400 px-3 py-1.5 text-right font-mono font-semibold text-slate-800 w-1/3 bg-white">${d.label}</td>
+              <td class="border border-slate-400 p-0 w-1/3 bg-white">
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  placeholder="0"
+                  value="${qtyVal}"
+                  data-col-idx="${idx}"
+                  data-denom-id="${d.id}"
+                  class="denom-input w-full px-2.5 py-1.5 text-center font-mono text-slate-900 focus:outline-none focus:bg-amber-50 focus:ring-2 focus:ring-inset focus:ring-emerald-500"
+                />
+              </td>
+              <td id="sub_${idx}_${d.id}" class="border border-slate-400 px-3 py-1.5 text-right font-mono text-slate-900 w-1/3 bg-white">${formatNumber(sub)}</td>
+            </tr>
+          `;
+        });
+
+        const formattedTarget = col.catatanAdmin > 0 ? formatNumber(col.catatanAdmin) : '';
+        const selisihColorClass = metrics.selisih < 0
+          ? 'text-rose-800'
+          : (metrics.selisih > 0 ? 'text-blue-900' : 'text-slate-950');
+
+        card.innerHTML = `
+          <div class="bg-[#b7c0ce] border-b border-slate-500 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold bg-slate-800 text-white rounded">
+                #${idx + 1}
+              </span>
+              ${removeBtnHtml}
+            </div>
+            <div class="grid grid-cols-1 gap-1.5 text-xs">
+              <div class="flex items-center gap-2">
+                <label class="w-20 font-bold text-slate-900 shrink-0">Nama admin</label>
+                <input
+                  type="text"
+                  placeholder="Isi nama admin..."
+                  value="${escapeHtml(col.admin)}"
+                  data-col-idx="${idx}"
+                  data-meta="admin"
+                  class="meta-input w-full px-2 py-1 rounded bg-white/95 border border-slate-400 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-slate-700"
+                />
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="w-20 font-bold text-slate-900 shrink-0">Tanggal</label>
+                <input
+                  type="date"
+                  value="${escapeHtml(col.tanggal)}"
+                  data-col-idx="${idx}"
+                  data-meta="tanggal"
+                  class="meta-input w-full px-2 py-1 rounded bg-white/95 border border-slate-400 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-slate-700"
+                />
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="w-20 font-bold text-slate-900 shrink-0">Shift</label>
+                <input
+                  type="text"
+                  placeholder="Contoh: Shift 1 / Pagi"
+                  value="${escapeHtml(col.shift)}"
+                  data-col-idx="${idx}"
+                  data-meta="shift"
+                  class="meta-input w-full px-2 py-1 rounded bg-white/95 border border-slate-400 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-slate-700"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
+                  <th class="border-b border-r border-slate-400 px-3 py-1.5 text-right">Pecahan</th>
+                  <th class="border-b border-r border-slate-400 px-3 py-1.5 text-center">Lembar/Keping</th>
+                  <th class="border-b border-slate-400 px-3 py-1.5 text-right">Jumlah</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr class="bg-[#92d050] font-bold text-slate-950">
+                  <td colspan="2" class="border-t border-r border-slate-500 px-3 py-2 text-center">Total</td>
+                  <td id="total_${idx}" class="border-t border-slate-500 px-3 py-2 text-right font-mono">${formatNumber(metrics.total)}</td>
+                </tr>
+                <tr class="bg-[#92d050] font-bold text-slate-950">
+                  <td colspan="2" class="border-t border-r border-slate-500 px-3 py-2 text-center">Catatan admin</td>
+                  <td class="border-t border-slate-500 p-0 bg-[#a4dc68]">
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      placeholder="0"
+                      value="${formattedTarget}"
+                      data-col-idx="${idx}"
+                      class="target-input w-full px-3 py-2 text-right font-mono font-bold text-slate-950 bg-transparent placeholder-slate-700/60 focus:outline-none focus:bg-white/80 focus:ring-2 focus:ring-inset focus:ring-slate-800"
+                    />
+                  </td>
+                </tr>
+                <tr class="bg-[#92d050] font-bold text-slate-950">
+                  <td colspan="2" class="border-t border-r border-slate-500 px-3 py-2 text-center">Selisih</td>
+                  <td id="selisih_${idx}" class="border-t border-slate-500 px-3 py-2 text-right font-mono ${selisihColorClass}">${formatNumber(metrics.selisih)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      updateSummaryPanel();
+      bindInputEvents();
+    }
+
+    function updateColumnDOM(idx) {
+      const col = draftState.columns[idx];
+      if (!col) return;
+      const metrics = computeColumnMetrics(col);
+
+      DENOMINATIONS.forEach(d => {
+        const subEl = document.getElementById(`sub_${idx}_${d.id}`);
+        if (subEl) subEl.textContent = formatNumber(metrics.subtotals[d.id]);
+      });
+
+      const totalEl = document.getElementById(`total_${idx}`);
+      if (totalEl) totalEl.textContent = formatNumber(metrics.total);
+
+      const selisihEl = document.getElementById(`selisih_${idx}`);
+      if (selisihEl) {
+        selisihEl.textContent = formatNumber(metrics.selisih);
+        selisihEl.className = 'border-t border-slate-500 px-3 py-2 text-right font-mono ' +
+          (metrics.selisih < 0 ? 'text-rose-800' : (metrics.selisih > 0 ? 'text-blue-900' : 'text-slate-950'));
+      }
+
+      updateSummaryPanel();
+    }
+
+    function updateSummaryPanel() {
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = '';
+
+      let grandTotal = 0;
+      let grandAdmin = 0;
+
+      draftState.columns.forEach(col => {
+        const m = computeColumnMetrics(col);
+        grandTotal += m.total;
+        grandAdmin += m.target;
+      });
+
+      DENOMINATIONS.forEach(d => {
+        let totalQty = 0;
+        let totalSub = 0;
+        draftState.columns.forEach(col => {
+          const q = parseInt(col.counts[d.id], 10) || 0;
+          totalQty += q;
+          totalSub += q * d.value;
+        });
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-amber-50/60';
+        tr.innerHTML = `
+          <td class="border border-slate-400 px-3 py-1.5 text-right font-mono font-semibold text-slate-800">${d.label}</td>
+          <td class="border border-slate-400 px-3 py-1.5 text-center font-mono text-slate-800">${formatNumber(totalQty)}</td>
+          <td class="border border-slate-400 px-3 py-1.5 text-right font-mono text-slate-900">${formatNumber(totalSub)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const grandSelisih = grandTotal - grandAdmin;
+
+      document.getElementById('summarySubtitle').textContent = `${draftState.columns.length} Kolom Aktif`;
+      document.getElementById('grandTotalCell').textContent = formatNumber(grandTotal);
+      document.getElementById('recTotalFisik').textContent = 'Rp ' + formatNumber(grandTotal);
+      document.getElementById('recTotalAdmin').textContent = 'Rp ' + formatNumber(grandAdmin);
+      document.getElementById('recSelisih').textContent = 'Rp ' + formatNumber(grandSelisih);
+
+      const statusEl = document.getElementById('recStatus');
+      if (grandSelisih > 0) {
+        statusEl.textContent = 'PLUS (+' + formatNumber(grandSelisih) + ')';
+        statusEl.className = 'px-2.5 py-0.5 rounded font-bold text-xs uppercase tracking-wider bg-blue-600 text-white';
+      } else if (grandSelisih < 0) {
+        statusEl.textContent = 'MINUS (' + formatNumber(grandSelisih) + ')';
+        statusEl.className = 'px-2.5 py-0.5 rounded font-bold text-xs uppercase tracking-wider bg-rose-600 text-white';
+      } else {
+        statusEl.textContent = 'PAS (0)';
+        statusEl.className = 'px-2.5 py-0.5 rounded font-bold text-xs uppercase tracking-wider bg-emerald-600 text-white';
+      }
+    }
+
+    function bindInputEvents() {
+      document.querySelectorAll('.meta-input').forEach(input => {
+        input.addEventListener('input', e => {
+          const idx = Number(e.target.dataset.colIdx);
+          const field = e.target.dataset.meta;
+          draftState.columns[idx][field] = e.target.value;
+          saveDraftState();
+        });
+      });
+
+      document.querySelectorAll('.denom-input').forEach(input => {
+        input.addEventListener('input', e => {
+          const idx = Number(e.target.dataset.colIdx);
+          const denomId = e.target.dataset.denomId;
+          const rawVal = e.target.value;
+          if (rawVal === '') {
+            draftState.columns[idx].counts[denomId] = '';
+          } else {
+            draftState.columns[idx].counts[denomId] = Math.max(0, parseInt(rawVal, 10) || 0);
+          }
+          saveDraftState();
+          updateColumnDOM(idx);
+        });
+      });
+
+      document.querySelectorAll('.target-input').forEach(input => {
+        input.addEventListener('input', e => {
+          const idx = Number(e.target.dataset.colIdx);
+          const numeric = parseFormattedInt(e.target.value);
+          draftState.columns[idx].catatanAdmin = numeric;
+          e.target.value = numeric > 0 ? formatNumber(numeric) : '';
+          saveDraftState();
+          updateColumnDOM(idx);
+        });
+      });
+
+      document.querySelectorAll('[data-action="remove-col"]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const idx = Number(e.currentTarget.dataset.idx);
+          if (draftState.columns.length <= 1) return;
+          draftState.columns.splice(idx, 1);
+          saveDraftState();
+          renderInputView();
+          showToast('Kolom berhasil dihapus.');
+        });
+      });
+    }
+
+    // ==================== SAVE TO HISTORY & CLOUD ====================
+    async function handleSaveSetoran() {
+      const validCols = draftState.columns.filter(col => {
+        const m = computeColumnMetrics(col);
+        return m.total > 0 || m.target > 0 || (col.admin && col.admin.trim() !== '');
+      });
+
+      if (validCols.length === 0) {
+        showToast('Isi minimal satu kolom setoran sebelum menyimpan.', true);
+        return;
+      }
+
+      const nowStr = getNowTimestamp();
+      const pic = settings.picUploader || 'Bayu';
+      const newRecords = validCols.map((col, i) => {
+        const m = computeColumnMetrics(col);
+        const status = m.selisih === 0 ? 'PAS' : (m.selisih > 0 ? 'PLUS' : 'MINUS');
+        return {
+          id: 'STR-' + Date.now() + '-' + (i + 1),
+          timestamp: nowStr,
+          tanggal: col.tanggal || getTodayISO(),
+          shift: col.shift || '-',
+          admin: col.admin || '-',
+          picUploader: pic,
+          totalFisik: m.total,
+          catatanAdmin: m.target,
+          selisih: m.selisih,
+          status,
+          counts: { ...col.counts }
+        };
+      });
+
+      // Simpan ke riwayat lokal terlebih dahulu
+      historyRecords = [...newRecords, ...historyRecords];
+      saveHistoryState();
+      renderHistoryView();
+
+      // Jika URL Google Apps Script terpasang, kirim ke Google Sheets
+      if (settings.gasUrl && settings.gasUrl.trim() !== '') {
+        const btn = document.getElementById('btnSaveSetoran');
+        const origText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span>Menyimpan ke Sheet...</span>';
+
+        try {
+          const res = await fetch(settings.gasUrl.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'save',
+              picUploader: pic,
+              columns: validCols
+            })
+          });
+          const data = await res.json();
+          if (data.status === 'success') {
+            showToast(`Tersimpan ke Riwayat & Google Sheets (${validCols.length} kolom)!`);
+          } else {
+            showToast('Tersimpan lokal, namun gagal ke Sheet: ' + (data.message || 'Error'), true);
+          }
+        } catch (err) {
+          showToast('Tersimpan di Riwayat lokal (gagal terhubung ke Sheet).', true);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origText;
+        }
+      } else {
+        showToast(`${validCols.length} data setoran berhasil disimpan ke Riwayat!`);
+      }
+    }
+
+    async function syncFromGoogleSheets() {
+      if (!settings.gasUrl || settings.gasUrl.trim() === '') {
+        showToast('URL Google Apps Script belum diatur. Klik tombol "Koneksi Sheet".', true);
+        return;
+      }
+
+      const btn = document.getElementById('btnRefreshCloud');
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Menyinkronkan...';
+
+      try {
+        const sep = settings.gasUrl.includes('?') ? '&' : '?';
+        const res = await fetch(settings.gasUrl.trim() + sep + 'action=history');
+        const data = await res.json();
+        if (data.status === 'success' && Array.isArray(data.records)) {
+          historyRecords = data.records;
+          saveHistoryState();
+          renderHistoryView();
+          showToast(`Berhasil memuat ${data.records.length} riwayat dari Google Sheets!`);
+        } else {
+          showToast('Gagal memuat riwayat: ' + (data.message || 'Format tidak valid'), true);
+        }
+      } catch (err) {
+        showToast('Gagal terhubung ke Google Sheets. Periksa URL Web App.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    // ==================== HISTORY VIEW RENDERING ====================
+    function getFilteredHistory() {
+      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const dt = document.getElementById('filterDate').value;
+      const st = document.getElementById('filterStatus').value;
+
+      return historyRecords.filter(rec => {
+        if (dt && rec.tanggal !== dt) return false;
+        if (st !== 'ALL' && rec.status !== st) return false;
+        if (q) {
+          const hay = `${rec.admin} ${rec.shift} ${rec.picUploader} ${rec.id}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderHistoryView() {
+      const filtered = getFilteredHistory();
+      const tbody = document.getElementById('historyTableBody');
+      tbody.innerHTML = '';
+
+      let sumFisik = 0;
+      let sumAdmin = 0;
+      let sumSelisih = 0;
+
+      filtered.forEach(r => {
+        sumFisik += Number(r.totalFisik) || 0;
+        sumAdmin += Number(r.catatanAdmin) || 0;
+        sumSelisih += Number(r.selisih) || 0;
+      });
+
+      document.getElementById('kpiCount').textContent = formatNumber(filtered.length);
+      document.getElementById('kpiFisik').textContent = 'Rp ' + formatNumber(sumFisik);
+      document.getElementById('kpiAdmin').textContent = 'Rp ' + formatNumber(sumAdmin);
+      document.getElementById('kpiSelisih').textContent = 'Rp ' + formatNumber(sumSelisih);
+      document.getElementById('kpiSelisih').className = 'text-2xl font-bold mt-1 font-mono ' +
+        (sumSelisih < 0 ? 'text-rose-700' : (sumSelisih > 0 ? 'text-blue-700' : 'text-slate-900'));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="px-4 py-10 text-center text-slate-500">
+              Belum ada riwayat setoran yang sesuai filter. Klik <strong>Simpan ke Riwayat</strong> pada tab Input Setoran untuk mulai menyimpan data.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      filtered.forEach(rec => {
+        const badgeClass = rec.status === 'PLUS'
+          ? 'bg-blue-100 text-blue-800 border-blue-300'
+          : (rec.status === 'MINUS'
+            ? 'bg-rose-100 text-rose-800 border-rose-300'
+            : 'bg-emerald-100 text-emerald-800 border-emerald-300');
+
+        const selisihTextClass = rec.selisih < 0
+          ? 'text-rose-700 font-bold'
+          : (rec.selisih > 0 ? 'text-blue-700 font-bold' : 'text-slate-700 font-semibold');
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        tr.innerHTML = `
+          <td class="px-3.5 py-2.5 text-xs font-mono text-slate-600 whitespace-nowrap">${escapeHtml(rec.timestamp)}</td>
+          <td class="px-3.5 py-2.5 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(rec.tanggal)}</td>
+          <td class="px-3.5 py-2.5 text-slate-700 whitespace-nowrap">${escapeHtml(rec.shift)}</td>
+          <td class="px-3.5 py-2.5 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(rec.admin)}</td>
+          <td class="px-3.5 py-2.5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.picUploader || '-')}</td>
+          <td class="px-3.5 py-2.5 text-right font-mono font-semibold text-slate-900 whitespace-nowrap">Rp ${formatNumber(rec.totalFisik)}</td>
+          <td class="px-3.5 py-2.5 text-right font-mono text-slate-700 whitespace-nowrap">Rp ${formatNumber(rec.catatanAdmin)}</td>
+          <td class="px-3.5 py-2.5 text-right font-mono ${selisihTextClass} whitespace-nowrap">Rp ${formatNumber(rec.selisih)}</td>
+          <td class="px-3.5 py-2.5 text-center whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">${escapeHtml(rec.status)}</span>
+          </td>
+          <td class="px-3.5 py-2.5 text-center whitespace-nowrap space-x-1">
+            <button type="button" data-action="view-detail" data-id="${escapeHtml(rec.id)}" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-300">
+              Detail
+            </button>
+            <button type="button" data-action="delete-history" data-id="${escapeHtml(rec.id)}" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200">
+              Hapus
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll('[data-action="view-detail"]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const id = e.currentTarget.dataset.id;
+          const rec = historyRecords.find(r => r.id === id);
+          if (rec) openDetailModal(rec);
+        });
+      });
+
+      document.querySelectorAll('[data-action="delete-history"]').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          const id = e.currentTarget.dataset.id;
+          historyRecords = historyRecords.filter(r => r.id !== id);
+          saveHistoryState();
+          renderHistoryView();
+
+          if (settings.gasUrl && settings.gasUrl.trim() !== '') {
+            try {
+              await fetch(settings.gasUrl.trim(), {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  action: 'delete',
+                  id,
+                  picUploader: settings.picUploader || 'Bayu'
+                })
+              });
+            } catch (err) {}
+          }
+          showToast('Riwayat setoran dihapus.');
+        });
+      });
+    }
+
+    function openDetailModal(rec) {
+      selectedDetailRecord = rec;
+      document.getElementById('detailModalTitle').textContent = `Setoran ${rec.admin} (${rec.shift})`;
+      document.getElementById('detailModalSub').textContent = `Tanggal: ${rec.tanggal} • Disimpan: ${rec.timestamp} oleh ${rec.picUploader || '-'}`;
+
+      const tbody = document.getElementById('detailModalBody');
+      tbody.innerHTML = '';
+      DENOMINATIONS.forEach(d => {
+        const q = parseInt((rec.counts && rec.counts[d.id]) || 0, 10) || 0;
+        const sub = q * d.value;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="border border-slate-400 px-2.5 py-1 text-right font-mono font-semibold">${d.label}</td>
+          <td class="border border-slate-400 px-2.5 py-1 text-center font-mono">${formatNumber(q)}</td>
+          <td class="border border-slate-400 px-2.5 py-1 text-right font-mono">${formatNumber(sub)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('detailModalFoot').innerHTML = `
+        <tr class="bg-[#92d050] font-bold">
+          <td colspan="2" class="border border-slate-400 px-2.5 py-1.5 text-center">Total</td>
+          <td class="border border-slate-400 px-2.5 py-1.5 text-right font-mono">${formatNumber(rec.totalFisik)}</td>
+        </tr>
+        <tr class="bg-[#92d050] font-bold">
+          <td colspan="2" class="border border-slate-400 px-2.5 py-1.5 text-center">Catatan admin</td>
+          <td class="border border-slate-400 px-2.5 py-1.5 text-right font-mono">${formatNumber(rec.catatanAdmin)}</td>
+        </tr>
+        <tr class="bg-[#92d050] font-bold">
+          <td colspan="2" class="border border-slate-400 px-2.5 py-1.5 text-center">Selisih</td>
+          <td class="border border-slate-400 px-2.5 py-1.5 text-right font-mono">${formatNumber(rec.selisih)}</td>
+        </tr>
+      `;
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    // ==================== TAB & MODAL CONTROLS ====================
+    function switchTab(tab) {
+      const viewInput = document.getElementById('viewInput');
+      const viewHistory = document.getElementById('viewHistory');
+      const inputToolbar = document.getElementById('inputToolbar');
+      const tabInput = document.getElementById('tabInput');
+      const tabHistory = document.getElementById('tabHistory');
+
+      if (tab === 'input') {
+        viewInput.classList.remove('hidden');
+        inputToolbar.classList.remove('hidden');
+        viewHistory.classList.add('hidden');
+        tabInput.className = 'px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition';
+        tabHistory.className = 'px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+      } else {
+        viewInput.classList.add('hidden');
+        inputToolbar.classList.add('hidden');
+        viewHistory.classList.remove('hidden');
+        tabHistory.className = 'px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5';
+        tabInput.className = 'px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        renderHistoryView();
+      }
+    }
+
+    document.getElementById('tabInput').addEventListener('click', () => switchTab('input'));
+    document.getElementById('tabHistory').addEventListener('click', () => switchTab('history'));
+
+    document.getElementById('picSelect').value = settings.picUploader;
+    document.getElementById('picSelect').addEventListener('change', e => {
+      settings.picUploader = e.target.value;
+      saveSettings();
+    });
+
+    document.getElementById('btnSaveSetoran').addEventListener('click', handleSaveSetoran);
+    document.getElementById('btnRefreshCloud').addEventListener('click', syncFromGoogleSheets);
+
+    document.getElementById('btnAddCol').addEventListener('click', () => {
+      draftState.columns.push(createEmptyColumn(draftState.columns.length + 1));
+      saveDraftState();
+      renderInputView();
+      showToast('Kolom setoran baru ditambahkan.');
+    });
+
+    document.getElementById('btnSample').addEventListener('click', () => {
+      const today = getTodayISO();
+      draftState.columns = [
+        {
+          id: 'sample_1',
+          admin: 'Dayyana',
+          tanggal: today,
+          shift: 'Shift 1 (Pagi)',
+          counts: {
+            '100000': 38, '75000': 2, '50000': 134, '20000': 52,
+            '10000': 143, '5000': 175, '2000': 46, '1000_a': 12,
+            '1000_b': 4, '500': 12, '200': 5, '100': 10
+          },
+          catatanAdmin: 14100000
+        },
+        {
+          id: 'sample_2',
+          admin: 'Nanda',
+          tanggal: today,
+          shift: 'Shift 2 (Sore)',
+          counts: {
+            '100000': 30, '75000': 0, '50000': 109, '20000': 37,
+            '10000': 120, '5000': 131, '2000': 25, '1000_a': 7,
+            '1000_b': 8, '500': 30, '200': 0, '100': 0
+          },
+          catatanAdmin: 11125000
+        }
+      ];
+      saveDraftState();
+      renderInputView();
+      showToast('Contoh data setoran dimuat.');
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      draftState = { columns: [createEmptyColumn(1), createEmptyColumn(2)] };
+      saveDraftState();
+      renderInputView();
+      showToast('Form input telah dikosongkan.');
+    });
+
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      let lines = ['*HITUNGAN SETORAN*', '===================='];
+      let grandTotal = 0;
+      let grandAdmin = 0;
+
+      draftState.columns.forEach((col, i) => {
+        const m = computeColumnMetrics(col);
+        grandTotal += m.total;
+        grandAdmin += m.target;
+        lines.push(`*Kolom #${i + 1}* (${col.shift || '-'})`);
+        lines.push(`Admin   : ${col.admin || '-'}`);
+        lines.push(`Tanggal : ${col.tanggal || '-'}`);
+        DENOMINATIONS.forEach(d => {
+          const q = parseInt(col.counts[d.id], 10) || 0;
+          if (q > 0) {
+            lines.push(`- ${d.label.padStart(7, ' ')} x ${q} = ${formatNumber(m.subtotals[d.id])}`);
+          }
+        });
+        lines.push(`Total         : Rp ${formatNumber(m.total)}`);
+        lines.push(`Catatan admin : Rp ${formatNumber(m.target)}`);
+        lines.push(`Selisih       : Rp ${formatNumber(m.selisih)}`);
+        lines.push('--------------------');
+      });
+
+      const grandSelisih = grandTotal - grandAdmin;
+      lines.push(`*REKAP GABUNGAN (${draftState.columns.length} KOLOM)*`);
+      lines.push(`Total Fisik   : Rp ${formatNumber(grandTotal)}`);
+      lines.push(`Catatan Admin : Rp ${formatNumber(grandAdmin)}`);
+      lines.push(`Selisih Total : Rp ${formatNumber(grandSelisih)}`);
+
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Ringkasan setoran disalin!');
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Ringkasan setoran disalin!');
+      }
+    });
+
+    // Filters
+    document.getElementById('filterSearch').addEventListener('input', renderHistoryView);
+    document.getElementById('filterDate').addEventListener('change', renderHistoryView);
+    document.getElementById('filterStatus').addEventListener('change', renderHistoryView);
+    document.getElementById('btnClearFilter').addEventListener('click', () => {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterDate').value = '';
+      document.getElementById('filterStatus').value = 'ALL';
+      renderHistoryView();
+    });
+
+    // Export CSV
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const rows = getFilteredHistory();
+      if (rows.length === 0) {
+        showToast('Tidak ada data riwayat untuk di-export.', true);
+        return;
+      }
+      const headers = ['ID', 'Waktu Simpan', 'Tanggal Setoran', 'Shift', 'Nama Admin', 'PIC Upload', 'Total Fisik', 'Catatan Admin', 'Selisih', 'Status'];
+      const csvLines = [headers.join(',')];
+      rows.forEach(r => {
+        const vals = [
+          r.id, r.timestamp, r.tanggal, r.shift, r.admin, r.picUploader || '-',
+          r.totalFisik, r.catatanAdmin, r.selisih, r.status
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+        csvLines.push(vals.join(','));
+      });
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Riwayat_Setoran_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV riwayat berhasil diunduh.');
+    });
+
+    // Settings Modal
+    document.getElementById('btnSettings').addEventListener('click', () => {
+      document.getElementById('gasUrlInput').value = settings.gasUrl || '';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+    });
+    document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
+      settings.gasUrl = document.getElementById('gasUrlInput').value.trim();
+      saveSettings();
+      document.getElementById('settingsModal').classList.add('hidden');
+      showToast('Pengaturan koneksi berhasil disimpan.');
+      if (settings.gasUrl) syncFromGoogleSheets();
+    });
+    document.getElementById('btnTestGas').addEventListener('click', async () => {
+      const testUrl = document.getElementById('gasUrlInput').value.trim();
+      if (!testUrl) {
+        showToast('Masukkan URL Web App terlebih dahulu.', true);
+        return;
+      }
+      try {
+        const sep = testUrl.includes('?') ? '&' : '?';
+        const res = await fetch(testUrl + sep + 'action=ping');
+        const data = await res.json();
+        if (data.status === 'ok') {
+          showToast('Koneksi berhasil! Web App aktif.');
+        } else {
+          showToast('Respon tidak sesuai dari server.', true);
+        }
+      } catch (e) {
+        showToast('Gagal terhubung. Pastikan deploy Web App "Anyone".', true);
+      }
+    });
+
+    // Detail Modal
+    document.getElementById('btnCloseDetail').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.add('hidden');
+    });
+    document.getElementById('btnCloseDetail2').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.add('hidden');
+    });
+    document.getElementById('btnLoadToForm').addEventListener('click', () => {
+      if (!selectedDetailRecord) return;
+      const counts = {};
+      DENOMINATIONS.forEach(d => {
+        const val = selectedDetailRecord.counts && selectedDetailRecord.counts[d.id];
+        counts[d.id] = val ? Number(val) : '';
+      });
+      draftState.columns.push({
+        id: 'loaded_' + Date.now(),
+        admin: selectedDetailRecord.admin === '-' ? '' : selectedDetailRecord.admin,
+        tanggal: selectedDetailRecord.tanggal || getTodayISO(),
+        shift: selectedDetailRecord.shift === '-' ? '' : selectedDetailRecord.shift,
+        counts,
+        catatanAdmin: Number(selectedDetailRecord.catatanAdmin) || 0
+      });
+      saveDraftState();
+      document.getElementById('detailModal').classList.add('hidden');
+      switchTab('input');
+      renderInputView();
+      showToast('Data riwayat ditambahkan ke kolom baru di form input.');
+    });
+
+    // Initialize App
+    updateSyncBadge();
+    saveHistoryState();
+    renderInputView();
+    if (settings.gasUrl && settings.gasUrl.trim() !== '') {
+      syncFromGoogleSheets();
+    }
+  </script>
+</body>
+</html>
